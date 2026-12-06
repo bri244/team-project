@@ -34,14 +34,14 @@ As a doctor, I want to be able to search up a patients information so that I can
 As a doctor, I want to log into my account so that I can see my appointments.
 
 ### User Story 4
-As a user, I want to schedule an appointment so that I can recieve care.
+As a user, I want to schedule an appointment so that I can receive care.
 
 ### User Story 5
 As a doctor, I want to be able to make an account so that I can track my appointments.
 
 ---
 
-## Use Cases - IPR
+## Use Cases
 
 ### Use Case 1
 
