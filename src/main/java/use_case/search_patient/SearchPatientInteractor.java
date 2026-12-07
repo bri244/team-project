@@ -20,7 +20,13 @@ public class SearchPatientInteractor implements SearchPatientInputBoundary {
     public void execute(SearchPatientInputData searchPatientInputData) {
         String doctorUsername = searchPatientInputData.getDoctorUsername();
         String searchQuery = searchPatientInputData.getSearchQuery();
-        List<Appointment> appointments = searchPatientDataAccessObject.getAppointments(doctorUsername);
+        List<Appointment> appointments;
+        try {
+            appointments = searchPatientDataAccessObject.getAppointments(doctorUsername);
+        } catch (RuntimeException e) {
+            searchPatientPresenter.prepareFailView("Could not load appointments. Check the Cal.com token.");
+            return;
+        }
         List<Patient> patients = new ArrayList<>();
         for (Appointment appointment : appointments) {
             if (appointment.getPatientName().toLowerCase().contains(searchQuery.toLowerCase())) {
