@@ -1,8 +1,8 @@
 # Team Project
-Last updated: Dec 6th
+Last updated: Dec 7th
 
 # Project Name
-TBD
+Appointment Scheduler
 
 ## Team Information
 
