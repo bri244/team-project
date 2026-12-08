@@ -209,14 +209,14 @@ As a doctor, I want to view the details of an appointment from the calendar, so 
 
 ## Entities
 
-- User
+- ### User
   - **Variables:**
     - username : String
     - password : String
   - **Methods:**
     - getUsername : String
     - getPassword : String
-- Appointment
+- ### Appointment
   - **Variables:**
     - patientName : String
     - doctorUsername  : String
