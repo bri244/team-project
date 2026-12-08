@@ -18,6 +18,9 @@ import use_case.book_appointment.BookAppointmentOutputBoundary;
 import use_case.doctor_calendar.ViewDoctorCalendarInputBoundary;
 import use_case.doctor_calendar.ViewDoctorCalendarInteractor;
 import use_case.doctor_calendar.ViewDoctorCalendarOutputBoundary;
+import use_case.search_patient.SearchPatientInputBoundary;
+import use_case.search_patient.SearchPatientInteractor;
+import use_case.search_patient.SearchPatientOutputBoundary;
 import use_case.logout.LogoutInputBoundary;
 import use_case.logout.LogoutInteractor;
 import use_case.logout.LogoutOutputBoundary;
@@ -42,6 +45,9 @@ import interface_adapter.signup.SignupViewModel;
 import interface_adapter.signup.SignupController;
 
 import interface_adapter.doctor_calendar.CalendarViewModel;
+import interface_adapter.search_patient.SearchPatientController;
+import interface_adapter.search_patient.SearchPatientPresenter;
+import interface_adapter.search_patient.SearchPatientViewModel;
 
 import javax.swing.*;
 import java.awt.*;
@@ -65,6 +71,9 @@ public class AppBuilder {
 
     private DoctorCalendarView doctorCalendarView;
     private CalendarViewModel calendarViewModel;
+
+    private SearchPatientView searchPatientView;
+    private SearchPatientViewModel searchPatientViewModel;
 
     private PatientCalendarView patientCalendarView;
 
@@ -100,8 +109,15 @@ public class AppBuilder {
 
     public AppBuilder addDoctorCalendarView() {
         calendarViewModel = new CalendarViewModel();
-        doctorCalendarView = new DoctorCalendarView(calendarViewModel);
+        doctorCalendarView = new DoctorCalendarView(calendarViewModel, viewManagerModel);
         mainPanel.add(doctorCalendarView, CalendarViewModel.VIEW_NAME);
+        return this;
+    }
+
+    public AppBuilder addSearchPatientView() {
+        searchPatientViewModel = new SearchPatientViewModel();
+        searchPatientView = new SearchPatientView(searchPatientViewModel, viewManagerModel);
+        mainPanel.add(searchPatientView, SearchPatientViewModel.VIEW_NAME);
         return this;
     }
 
@@ -125,7 +141,7 @@ public class AppBuilder {
     }
 
     public AppBuilder addLoginUseCase() {
-        final LoginOutputBoundary loginOutputBoundary = new LoginPresenter(loginViewModel, calendarViewModel, viewManagerModel);
+        final LoginOutputBoundary loginOutputBoundary = new LoginPresenter(loginViewModel, calendarViewModel, viewManagerModel, searchPatientViewModel);
         final LoginInputBoundary loginInteractor = new LoginInteractor(loginOutputBoundary, userDataAccessObject);
 
         LoginController loginController = new LoginController(loginInteractor);
@@ -152,6 +168,18 @@ public class AppBuilder {
         ViewDoctorCalendarController viewDoctorCalendarController = new
                 ViewDoctorCalendarController(viewDoctorCalendarInteractor);
         doctorCalendarView.setViewDoctorCalendarController(viewDoctorCalendarController);
+        return this;
+    }
+
+    public AppBuilder addSearchPatientUseCase() {
+        final SearchPatientOutputBoundary searchPatientOutputBoundary =
+                new SearchPatientPresenter(searchPatientViewModel, viewManagerModel);
+        final SearchPatientInputBoundary searchPatientInteractor =
+                new SearchPatientInteractor(calDataAccessObject, searchPatientOutputBoundary);
+
+        SearchPatientController searchPatientController =
+                new SearchPatientController(searchPatientInteractor);
+        searchPatientView.setSearchPatientController(searchPatientController);
         return this;
     }
 

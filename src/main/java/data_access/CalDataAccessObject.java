@@ -4,6 +4,7 @@ import entity.Appointment;
 import okhttp3.*;
 import use_case.book_appointment.BookAppointmentDataAccessInterface;
 import use_case.doctor_calendar.ViewDoctorCalendarDataAccessInterface;
+import use_case.search_patient.SearchPatientDataAccessInterface;
 import use_case.view_times.ViewTimesDataAccessInterface;
 
 import java.time.LocalDate;
@@ -21,7 +22,8 @@ import org.json.JSONObject;
 
 
 public class CalDataAccessObject implements ViewDoctorCalendarDataAccessInterface,
-        BookAppointmentDataAccessInterface, ViewTimesDataAccessInterface {
+        BookAppointmentDataAccessInterface, ViewTimesDataAccessInterface,
+        SearchPatientDataAccessInterface {
     private static final String API_URL = "https://api.cal.com/v2/bookings";
     private static final String SLOTS_URL = "https://api.cal.com/v2/slots";
     private static final String SLOTS_API_VERSION_PARAMETER = "2024-09-04";
@@ -55,6 +57,53 @@ public class CalDataAccessObject implements ViewDoctorCalendarDataAccessInterfac
 
     public static String getAPIToken() {
         return System.getenv(TOKEN);
+    }
+    @Override
+    public List<Appointment> getAppointments(String doctorUsername) {
+        final OkHttpClient client = new OkHttpClient().newBuilder()
+                .build();
+        final HttpUrl url = Objects.requireNonNull(HttpUrl.parse(API_URL)).newBuilder()
+                .addQueryParameter(LIMIT, LIMIT_PARAMETER)
+                .build();
+        final Request request = new Request.Builder()
+                .url(url)
+                .addHeader(AUTHORIZATION, getAPIToken())
+                .addHeader(API_VERSION, API_VERSION_PARAMETER)
+                .build();
+        try {
+            final Response response = client.newCall(request).execute();
+            final JSONObject responseBody = new JSONObject(response.body().string());
+            if (response.isSuccessful() && SUCCESS.equals(responseBody.optString(STATUS))) {
+                final JSONArray data = responseBody.getJSONArray(DATA);
+                final List<Appointment> appointments = new ArrayList<>();
+                for (int i = 0; i < data.length(); i++) {
+                    final JSONObject eachAppointment = data.getJSONObject(i);
+                    final JSONObject metadata = eachAppointment.getJSONObject(METADATA);
+                    if (!Objects.equals(metadata.optString(DOCTOR_USERNAME), doctorUsername)) {
+                        continue;
+                    }
+                    LocalDateTime start = OffsetDateTime.parse(eachAppointment.getString(START))
+                            .atZoneSameInstant(ZoneId.systemDefault()).toLocalDateTime();
+                    LocalDateTime end = start.plusMinutes(15);
+                    final JSONObject patient = eachAppointment.getJSONArray(ATTENDEES).getJSONObject(0);
+                    final Appointment appointment = new Appointment(
+                            patient.getString(NAME),
+                            metadata.getString(DOCTOR_USERNAME),
+                            start,
+                            end,
+                            patient.getString(EMAIL),
+                            metadata.getString(VISIT_REASON),
+                            patient.getString(PHONE_NUMBER));
+                    appointments.add(appointment);
+                }
+                appointments.sort(Comparator.comparing(Appointment::getStartTime));
+                return appointments;
+            } else {
+                throw new RuntimeException(responseBody.getString("message"));
+            }
+        } catch (IOException | JSONException event) {
+            throw new RuntimeException(event);
+        }
     }
 
 

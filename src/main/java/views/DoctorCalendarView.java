@@ -4,6 +4,8 @@ import interface_adapter.doctor_calendar.CalendarViewModel;
 import interface_adapter.doctor_calendar.CalendarViewModelListener;
 import interface_adapter.doctor_calendar.DoctorCalendarState;
 import interface_adapter.doctor_calendar.ViewDoctorCalendarController;
+import interface_adapter.ViewManagerModel;
+import interface_adapter.search_patient.SearchPatientViewModel;
 import interface_adapter.logout.LogoutController;
 
 import javax.swing.*;
@@ -16,6 +18,7 @@ public class DoctorCalendarView extends JPanel implements CalendarViewModelListe
     private static final String[] WEEK_DAYS = {"Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"};
 
     private final CalendarViewModel calendarViewModel;
+    private final ViewManagerModel viewManagerModel;
 
     private ViewDoctorCalendarController viewDoctorCalendarController;
     private LogoutController logoutController;
@@ -25,8 +28,9 @@ public class DoctorCalendarView extends JPanel implements CalendarViewModelListe
 
     private boolean updatingMonthBox = false;
 
-    public DoctorCalendarView(CalendarViewModel calendarViewModel) {
+    public DoctorCalendarView(CalendarViewModel calendarViewModel, ViewManagerModel viewManagerModel) {
         this.calendarViewModel = calendarViewModel;
+        this.viewManagerModel = viewManagerModel;
         this.calendarViewModel.addListener(this);
 
         final YearMonth now = YearMonth.now();
@@ -49,12 +53,20 @@ public class DoctorCalendarView extends JPanel implements CalendarViewModelListe
                 logoutController.execute();
             }
         });
+        final JButton searchButton = new JButton("Search Patients");
+        searchButton.addActionListener(e -> {
+            viewManagerModel.setState(SearchPatientViewModel.VIEW_NAME);
+            viewManagerModel.notifyViewChanged();
+        });
 
         final JLabel title = new JLabel(CalendarViewModel.TITLE_LABEL, SwingConstants.CENTER);
         final JPanel top = new JPanel(new BorderLayout());
         top.add(logoutButton, BorderLayout.WEST);
         top.add(title, BorderLayout.CENTER);
-        top.add(monthBox, BorderLayout.EAST);
+        final JPanel east = new JPanel(new FlowLayout());
+        east.add(monthBox);
+        east.add(searchButton);
+        top.add(east, BorderLayout.EAST);
 
         this.setLayout(new BorderLayout());
         this.add(top, BorderLayout.NORTH);
