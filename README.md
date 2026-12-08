@@ -1,8 +1,8 @@
 # Team Project
-Last updated: Dec 6th
+Last updated: Dec 7th
 
 # Project Name
-TBD
+Appointment Tracker
 
 ## Team Information
 
@@ -34,11 +34,13 @@ As a doctor, I want to be able to search up a patients information so that I can
 As a doctor, I want to log into my account so that I can see my appointments.
 
 ### User Story 4
-As a patient, I want to schedule an appointment so that I can recieve care.
+As a patient, I want to schedule an appointment so that I can receive care.
 
 ### User Story 5
 As a doctor, I want to be able to make an account so that I can track my appointments.
 
+### User Story 6
+As a doctor, I want to view the details of an appointment from the calendar, so that I can prepare for the visit.
 ---
 
 ## Use Cases 
@@ -149,14 +151,58 @@ As a doctor, I want to be able to make an account so that I can track my appoint
 * **2b.** The username is empty.
     1. The app displays a warning that the username cannot be empty and the use case ends.
 
+### Use Case 5
+
+**Use Case: Doctor Logout**
+
+**Primary Actor:** User trying to log out
+
+**Preconditions:**
+
+- The user is logged in.
+
+**Trigger:** The user presses the log out button.
+
+**Success Outcome:** The user is logged out and redirected back to the starting view.
+
+**Main success scenario:**
+1. The user presses the log out button.
+2. The calendar is cleared.
+3. The user's information is cleared.
+4. The view is changed back to the starting view.
+
+
+### Use Case 6
+**Use Case: View Doctor Calendar**
+
+**Primary Actor:** Doctor
+
+**Preconditions:**
+- The doctor has an account.
+- The doctor is logged in.
+
+**Trigger:** The doctor logs in successfully and selects a month from the drop-down menu.
+
+**Success Outcome:** All appointments in the selected month are displayed on the calendar.
+
+**Main Success Scenario:**
+1. The system retrieves all of the doctor's appointments for the selected month.
+2. The system displays each appointment in the box for its date.
+3. Each appointment appears as a button labeled with its time slot (e.g., 13:00–13:15).
+4. The doctor clicks an appointment button, and a new window opens showing the appointment details.
+5. The doctor closes the details window by clicking the "OK" button at the bottom.
+
+**Alternative Scenario:**
+- 1a. The doctor has no appointments: the system displays the message "No appointment yet." 
+
 ---
 
 ## Minimal Viable Product (MVP)
 | Team Member | MVP Use Case |
 |-------------|--------------|
-| Jinhan | Use Case ___ |
+| Jinhan | Use Case 6 |
 | Brad | Use Case ___|
-| Steven | Use Case 1, 4|
+| Steven | Use Case 1, 4, 5|
 | Brianna | Use Case 2, 3|
 
 ---
@@ -187,10 +233,13 @@ As a doctor, I want to be able to make an account so that I can track my appoint
 ---
 
 ## API Usage - IPR
-**API Name:**
-**Documentation:** [Link]
+**API Name: Cal.com
+**Documentation:** https://cal.com/docs/api-reference/v2/introduction
 **How it is used in the program:**
-
+1. Appointment data is stored through the API (it remains available even after the application is closed)
+2. HTTP methods: POST (create a booking) + GET (get all bookings)
+   - Create an appointment: Get patientName, doctorUsername, startTime, patientEmail, and phoneNumber from the Appointment entity, and pass them to the API.
+   - Get all appointments: Fetch all appointments from the API, filter them by the specific doctor, and store the result in appointmentMap.
 ---
 
 ## Design Diagrams

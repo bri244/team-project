@@ -27,6 +27,7 @@ public class SignupView extends JPanel implements SignupViewModelListener {
                       ViewManagerModel viewManagerModel) {
         this.signupViewModel = signupViewModel;
         this.viewManagerModel = viewManagerModel;
+        this.signupViewModel.addListener(this);
 
         JPanel usernamePanel = new JPanel();
         JPanel passwordPanel = new JPanel();
@@ -85,17 +86,25 @@ public class SignupView extends JPanel implements SignupViewModelListener {
         login.addActionListener(new ActionListener() {
             @Override
             public void actionPerformed(ActionEvent e) {
+                clear();
                 viewManagerModel.setState("login");
                 viewManagerModel.notifyViewChanged();
-
-                signupViewModel.setState(new SignupState());
-                signupViewModel.notifyStateChanged();
             }
         });
 
     }
 
-    public void stateChanged() {}
+    private void clear() {
+        signupViewModel.setState(new SignupState());
+        signupViewModel.notifyStateChanged();
+    }
+
+    public void stateChanged() {
+        final SignupState state = signupViewModel.getState();
+        usernameField.setText(state.getUsername());
+        passwordField.setText(state.getPassword());
+        errorField.setText(state.getErrorMessage());
+    }
 
     public void setSignupController(SignupController signupController) {
         this.signupController = signupController;

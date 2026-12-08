@@ -6,6 +6,8 @@ import interface_adapter.book_appointment.BookAppointmentPresenter;
 import interface_adapter.book_appointment.BookAppointmentViewModel;
 import interface_adapter.doctor_calendar.ViewDoctorCalendarController;
 import interface_adapter.doctor_calendar.ViewDoctorCalendarPresenter;
+import interface_adapter.logout.LogoutController;
+import interface_adapter.logout.LogoutPresenter;
 import interface_adapter.signup.SignupPresenter;
 import interface_adapter.view_times.ViewTimesController;
 import interface_adapter.view_times.ViewTimesPresenter;
@@ -16,6 +18,9 @@ import use_case.book_appointment.BookAppointmentOutputBoundary;
 import use_case.doctor_calendar.ViewDoctorCalendarInputBoundary;
 import use_case.doctor_calendar.ViewDoctorCalendarInteractor;
 import use_case.doctor_calendar.ViewDoctorCalendarOutputBoundary;
+import use_case.logout.LogoutInputBoundary;
+import use_case.logout.LogoutInteractor;
+import use_case.logout.LogoutOutputBoundary;
 import use_case.signup.SignupInputBoundary;
 import use_case.signup.SignupInteractor;
 import use_case.signup.SignupOutputBoundary;
@@ -52,8 +57,6 @@ public class AppBuilder {
     final SQLiteDataAccessObject userDataAccessObject = new SQLiteDataAccessObject();
     final CalDataAccessObject calDataAccessObject = new CalDataAccessObject();
 
-    private StartView startView;
-
     private LoginView loginView;
     private LoginViewModel loginViewModel;
 
@@ -69,7 +72,6 @@ public class AppBuilder {
     private ViewTimesViewModel viewTimesViewModel;
 
     private BookAppointmentView bookAppointmentView;
-    // Created up front because both the view times and book appointment views use it
     private final BookAppointmentViewModel bookAppointmentViewModel = new BookAppointmentViewModel();
 
     public AppBuilder() {
@@ -91,7 +93,7 @@ public class AppBuilder {
     }
 
     public AppBuilder addStartView() {
-        startView = new StartView(viewManagerModel);
+        StartView startView = new StartView(viewManagerModel);
         mainPanel.add(startView, "Start View");
         return this;
     }
@@ -169,11 +171,20 @@ public class AppBuilder {
         final BookAppointmentOutputBoundary bookAppointmentOutputBoundary =
                 new BookAppointmentPresenter(bookAppointmentViewModel, viewManagerModel);
         final BookAppointmentInputBoundary bookAppointmentInteractor =
-                new BookAppointmentInteractor(calDataAccessObject, bookAppointmentOutputBoundary);
+                new BookAppointmentInteractor(calDataAccessObject, userDataAccessObject,
+                        bookAppointmentOutputBoundary);
 
         BookAppointmentController bookAppointmentController = new BookAppointmentController(bookAppointmentInteractor);
         bookAppointmentView.setBookAppointmentController(bookAppointmentController);
 
+        return this;
+    }
+
+    public AppBuilder addLogoutUseCase() {
+        final LogoutOutputBoundary logoutPresenter = new LogoutPresenter(calendarViewModel, loginViewModel, viewManagerModel);
+        final LogoutInputBoundary logoutInteractor = new LogoutInteractor(logoutPresenter);
+        final LogoutController logoutController = new LogoutController(logoutInteractor);
+        doctorCalendarView.setLogoutController(logoutController);
         return this;
     }
 
