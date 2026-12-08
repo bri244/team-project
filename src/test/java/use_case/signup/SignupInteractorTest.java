@@ -57,7 +57,11 @@ public class SignupInteractorTest {
 
         SignupInteractor interactor = new SignupInteractor(failurePresenter, dataAccessObject);
         interactor.execute(inputData);
+
+        dataAccessObject.remove("Test");
+
     }
+
     @Test
     void emptyUsernameTest() {
         SignupInputData inputData = new SignupInputData("", "testpassword");
@@ -77,6 +81,8 @@ public class SignupInteractorTest {
 
         SignupInteractor interactor = new SignupInteractor(failurePresenter, dataAccessObject);
         interactor.execute(inputData);
+
+        dataAccessObject.remove("Test");
 
     }
 
@@ -100,6 +106,9 @@ public class SignupInteractorTest {
 
         SignupInteractor interactor = new SignupInteractor(failurePresenter, dataAccessObject);
         interactor.execute(inputData);
+
+        dataAccessObject.remove("Test");
+
     }
 
 }
