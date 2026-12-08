@@ -163,8 +163,26 @@ As a doctor, I want to be able to make an account so that I can track my appoint
 
 ## Entities
 
-- Doctor
+- User
+  - **Variables:**
+    - username : String
+    - password : String
+  - **Methods:**
+    - getUsername : String
+    - getPassword : String
 - Appointment
+  - **Variables:**
+    - patientName : String
+    - doctorUsername  : String
+    - startTime : LocalDateTime
+    - endTime : LocalDateTime
+    - patientEmail : String
+    - visitReason : String
+    - phoneNumber : String
+  - **Methods:** 
+    - getTitle() : String (returns a formatted duration of the appointment start and end time)
+    - getDetail() : String (returns a formatted description of the appointment)
+    - Getters...
 
 ---
 
