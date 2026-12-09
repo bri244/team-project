@@ -41,6 +41,7 @@ As a doctor, I want to be able to make an account so that I can track my appoint
 
 ### User Story 6
 As a doctor, I want to view the details of an appointment from the calendar, so that I can prepare for the visit.
+
 ---
 
 ## Use Cases 
@@ -215,28 +216,37 @@ As a doctor, I want to view the details of an appointment from the calendar, so 
 ---
 
 ## API Usage - IPR
-**API Name: Cal.com
+**API Name:** Cal.com 
+
 **Documentation:** https://cal.com/docs/api-reference/v2/introduction
+
 **How it is used in the program:**
 1. Appointment data is stored through the API (it remains available even after the application is closed)
 2. HTTP methods: POST (create a booking) + GET (get all bookings)
    - Create an appointment: Get patientName, doctorUsername, startTime, patientEmail, and phoneNumber from the Appointment entity, and pass them to the API.
    - Get all appointments: Fetch all appointments from the API, filter them by the specific doctor, and store the result in appointmentMap.
----
-
-## Design Diagrams
-
-### UML Class Diagram
-
-### Sequence Diagrams
 
 ---
 
 ## How to Run
 
-Run the main method.
+**Get an API key:**
+1. Log in to your Cal.com account.
+2. Go to **Settings → Developer → API Keys**.
+3. Click **Create new API key**, give it a name, and copy the key.
+   (Copy it right away. You cannot view it again later.)
 
+**Add the key to the project (environment variable):**
+1. In IntelliJ, go to **Run → Edit Configurations**.
+2. Select the **Application** run configuration (or click **+** and choose **Application**).
+3. Set the main class to `app.Main`.
+4. In the **Environment variables** field, enter:
+   ```
+   token=YOUR_API_KEY
+   ```
+   Replace `YOUR_API_KEY` with the key you copied.
+
+**Run the project:**
+1. Run `src/main/java/app/Main.java`.
 ---
-
-## Notes
 
